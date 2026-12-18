@@ -1,0 +1,33 @@
+// ============================================================
+// TMP 配置（放到 csmoe/scripts/weapon_tmp.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 250
+WModel: models/w_tmp.mdl
+Amount: 9999
+MaxAmmo: 9999
+AccuracyBase: 0.2
+VModel: models/v_tmp.mdl
+PModel: models/p_tmp.mdl
+FireSound: weapons/tmp-1.wav
+ShellModel: models/rshell.mdl
+EventFile: events/tmp.sc
+Clip: 30
+Weight: 25
+DrawAnim: 2
+BulletSpread: 0.03
+BulletSpreadWalking: 0.03
+BulletSpreadAir: 0.25
+AccuracyFactor: 200
+AccuracyAdd: 0.55
+AccuracyMax: 1.4
+StopAnim: 11
+Damage: 20
+DamageZB: 20
+Penetration: 1
+RangeModifier: 0.85
+ReloadAnim: 1
+IdleAnim: 0
+RunIdleAnim: 0

@@ -1,0 +1,82 @@
+// ============================================================
+// P90 配置（放到 csmoe/scripts/weapon_p90.txt）
+// CF 端游原版数据还原：射速 1000 RPM / 50 发 / 低单发伤害 / 跑打稳定
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/P90/PV-P90.mdl
+PModel: models/p_p90.mdl
+WModel: models/w_p90.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/p90.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MAIN/P90/P90_SHOOT_1.wav
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 50
+Weight: 26
+WalkSpeed: 245	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 250
+
+// ---------- 伤害与穿透（5.7mm 单发威力低，靠射速补） ----------
+Damage: 35
+DamageZB: 999
+RangeModifier: 0.885
+Penetration: 1
+
+// ---------- 散布 ----------
+BulletSpread: 0.045
+BulletSpreadWalking: 0.08
+BulletSpreadAir: 0.3
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.2
+AccuracyFactor: 175
+AccuracyAdd: 0.45
+AccuracyMax: 1.0
+
+// ---------- 射速 / 时间（CF 原版理论射速 1000 发/分，间隔 0.06s） ----------
+ShootCycle: 0.06
+ReloadTime: 3.4
+FireAnimTime: 0.7
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {4.24}
+InspectRandom: 0
+
+// ---------- 开火动作帧号 ----------
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 8
+SweepAnim2: 9
+SweepAnim3: 10
+StopAnim: 11
+StopAnimTime: 0.35
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 2
+ReloadAnim: 1
+IdleAnim: 0
+
+// ---------- 后坐（CF 原版：单发后坐小，跑打相对稳定，连射有叠加） ----------
+KickBackWalking: {0.65, 0.4, 0.3, 0.035, 4.5, 3.0, 5}
+KickBackNotOnGround: {0.42, 0.28, 0.19, 0.026, 3.5, 2.0, 7}
+KickBackDucking: {0.25, 0.18, 0.12, 0.018, 2.8, 0.95, 9}
+KickBackDefault: {0.28, 0.2, 0.12, 0.019, 3.0, 1.15, 8}
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+

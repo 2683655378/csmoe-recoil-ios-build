@@ -1,0 +1,85 @@
+// ============================================================
+// MAC10 配置（放到 csmoe/scripts/weapon_mac10.txt）
+// 键名和 M4A1 完全一致；没写或写错的字段按默认值走
+// 模型里如果没有 8/9/10/11 号帧：把 SweepAnim1~3 也填 3/4/5、StopAnim 填 6
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/v_mac10.mdl
+PModel: models/p_mac10.mdl
+WModel: models/w_mac10.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/mac10.sc
+
+// ---------- 音效 ----------
+FireSound: weapons/mac10-1.wav
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 30
+Weight: 25
+WalkSpeed: 250	// 持枪移速（持这把枪时最高移动速度）
+// 备弹上限：随便填，写 9999 就是基本无限制
+MaxAmmo: 9999
+
+// ---------- 伤害与穿透 ----------
+Damage: 29
+DamageZB: 29		// 生化（ZB / ZBS）伤害
+RangeModifier: 0.82
+Penetration: 1
+
+// ---------- 散布（都是乘精度倍率） ----------
+BulletSpread: 0.03
+BulletSpreadWalking: 0.03
+BulletSpreadAir: 0.375
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.15
+AccuracyFactor: 200
+AccuracyAdd: 0.6
+AccuracyMax: 1.65
+
+// ---------- 射速 / 时间 ----------
+ShootCycle: 0.07
+ReloadTime: 3.15
+FireAnimTime: 0.7
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 2
+
+// ---------- 检视 ----------
+// 模型里必须真有这个帧号；万一检视帧不是 6，改成你模型对应的那一帧
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {5.78}
+InspectRandom: 0
+
+// ---------- 开火动作帧号（客户端开火事件用） ----------
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 8
+SweepAnim2: 9
+SweepAnim3: 10
+StopAnim: 11
+StopAnimTime: 0.35
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 2
+ReloadAnim: 1
+IdleAnim: 0
+
+// ---------- 后坐（7 个数；不写就走公用原版后坐） ----------
+KickBackWalking: {1.3, 0.55, 0.4, 0.05, 4.75, 3.75, 5}
+KickBackNotOnGround: {0.9, 0.45, 0.25, 0.035, 3.5, 2.75, 7}
+KickBackDucking: {0.75, 0.4, 0.175, 0.03, 2.75, 2.5, 10}
+KickBackDefault: {0.775, 0.425, 0.2, 0.03, 3.0, 2.75, 9}
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+

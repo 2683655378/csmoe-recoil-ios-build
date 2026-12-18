@@ -1,0 +1,33 @@
+// ============================================================
+// MAC-10 配置（放到 csmoe/scripts/weapon_mac10.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 250
+WModel: models/w_mac10.mdl
+Amount: 9999
+MaxAmmo: 9999
+AccuracyBase: 0.15
+VModel: models/v_mac10.mdl
+PModel: models/p_mac10.mdl
+FireSound: weapons/mac10-1.wav
+ShellModel: models/rshell.mdl
+EventFile: events/mac10.sc
+Clip: 30
+Weight: 25
+DrawAnim: 2
+BulletSpread: 0.03
+BulletSpreadWalking: 0.03
+BulletSpreadAir: 0.375
+AccuracyFactor: 200
+AccuracyAdd: 0.6
+AccuracyMax: 1.65
+StopAnim: 11
+Damage: 29
+DamageZB: 29
+Penetration: 1
+RangeModifier: 0.82
+ReloadAnim: 1
+IdleAnim: 0
+RunIdleAnim: 0

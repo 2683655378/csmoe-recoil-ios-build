@@ -1,0 +1,26 @@
+// ============================================================
+// ELITE 配置（放到 csmoe/scripts/weapon_elite.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_elite.mdl
+PModel: models/p_elite.mdl
+WModel: models/w_elite.mdl
+ShellModel: models/pshell.mdl
+EventFile: events/elite_left.sc
+EventFile2: events/elite_right.sc
+FireSound: weapons/elite_fire.wav
+Amount: 30
+Clip: 30
+Weight: 5
+AccuracyBase: 0.88
+Range: 8192.0
+Penetration: 1
+RangeModifier: 0.75
+ShootCycle: 0.2
+SpreadAir: 1.3
+SpreadRun: 0.175
+SpreadDuck: 0.08
+SpreadStand: 0.1
+ReloadTime: 4.5

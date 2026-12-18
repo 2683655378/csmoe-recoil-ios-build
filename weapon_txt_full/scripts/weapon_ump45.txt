@@ -1,0 +1,82 @@
+// ============================================================
+// UMP45 配置（放到 csmoe/scripts/weapon_ump45.txt）
+// CF 原版数据还原：射速 600 RPM / 无水平后坐 / 前段密集后段散布
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/UMP45/PV-UMP45.mdl
+PModel: models/p_ump45.mdl
+WModel: models/w_ump45.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/ump45.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MAIN/UMP45/UMP45_SHOOT_1.wav
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 25
+Weight: 25
+WalkSpeed: 250	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 250
+
+// ---------- 伤害与穿透（.45ACP 大口径，冲锋枪中伤害最高一档） ----------
+Damage: 35
+DamageZB: 999
+RangeModifier: 0.82
+Penetration: 1
+
+// ---------- 散布 ----------
+BulletSpread: 0.04
+BulletSpreadWalking: 0.04
+BulletSpreadAir: 0.24
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.0
+AccuracyFactor: 210
+AccuracyAdd: 0.5
+AccuracyMax: 1.0
+
+// ---------- 射速 / 时间（CF 原版约 600 RPM，间隔 0.1s） ----------
+ShootCycle: 0.085
+ReloadTime: 2.2
+FireAnimTime: 0.7
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {5.44}
+InspectRandom: 0
+
+// ---------- 开火动作帧号 ----------
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 7
+SweepAnim2: 8
+SweepAnim3: 9
+StopAnim: 10
+StopAnimTime: 0.35
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 2
+ReloadAnim: 1
+IdleAnim: 0
+
+// ---------- 后坐（CF 原版：几乎无水平后坐，垂直方向温和抬升） ----------
+KickBackWalking: {0.3, 0.55, 0.5, 0.045, 4.5, 3.8, 10}
+KickBackNotOnGround: {0.5, 0.28, 0.22, 0.03, 3.2, 2.3, 10}
+KickBackDucking: {0.23, 0.16, 0.12, 0.018, 2.1, 1.15, 10}
+KickBackDefault: {0.25, 0.18, 0.14, 0.02, 2.3, 1.4, 10}
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+

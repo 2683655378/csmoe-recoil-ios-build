@@ -1,0 +1,94 @@
+// ============================================================
+// 高爆手雷（HE Grenade）参数 - scripts/weapon_hegrenade.txt
+// 改完重进地图生效；每个字段留空 = 用代码里的原版值
+// 行尾 // 之后是注释，不参与读取
+// ============================================================
+
+// ---------- 携带 ----------
+Amount: 1              // 每次补给给几个（原版 1）
+MaxCarry: 1            // 最多能带几个（原版 1）
+Weight: 2              // 重量，影响移动速度（原版 2）
+
+// ---------- 伤害 ----------
+Damage: 100            // 爆炸伤害（原版 100）
+
+// ---------- 抛物线（飞行轨迹） ----------
+Gravity: 0.55          // 飞行重力，越小飞得越飘（原版 0.55）
+Friction: 0.7          // 落地摩擦，越大越容易停（原版 0.7）
+
+// 轨迹光带
+TrailEnabled: 1        // 1 显示飞行轨迹，0 关闭（原版 1）
+TrailLife: 10          // 光带持续帧数（原版 10）
+TrailWidth: 4          // 光带宽度（原版 4）
+TrailColorR: 255       // 轨迹颜色 R（原版 255）
+TrailColorG: 255       // 轨迹颜色 G（原版 255）
+TrailColorB: 255       // 轨迹颜色 B（原版 255）
+TrailAlpha: 255        // 轨迹透明度（原版 255）
+TrailSprite: sprites/laserbeam.spr  // 轨迹光带用的 SPR，可直接换成别的 spr 文件
+
+// ---------- 爆炸时间与投掷距离 ----------
+FuseTime: 1.5          // 拔栓到爆炸的秒数（原版 1.5）
+ThrowSpeedFactor: 6    // 投掷速度系数，越大扔越远（原版 6）
+ThrowSpeedMax: 750     // 投掷速度上限（原版 750，越大越远）
+
+// ---------- 爆炸震动 ----------
+ShakeAmplitude: 18     // 震动幅度，越大镜头越晃（原版 18）
+ShakeFrequency: 200    // 震动频率（原版 200）
+ShakeDuration: 1.0     // 震动持续秒数（原版 1.0）
+ShakeRadius: 1200      // 震动波及半径（原版 1200）
+
+// ---------- 模型动作（帧号，对应 v_hegrenade.mdl 的动画序号） ----------
+PullPinAnim: 1         // 拔栓动作帧（原版 1）
+ThrowAnim: 2           // 投出动作帧（原版 2）
+DrawAnim: {3}           // 掏出动作帧（原版 3）。只写一个 = 固定；写多个 = 每次掏出随机挑
+IdleAnim: 0            // 待机动作帧（原版 0）
+
+// ---------- 各动作时长 ----------
+PullPinAnimTime: 0.5   // 拔栓动作用时（秒），到时自动投出（原版 0.5）
+ThrowAnimTime: 0.5     // 投出后再次可投的冷却（秒，原版 0.5）
+ThrowIdleTime: 0.75    // 投出后回到待机的时间（秒，原版 0.75）
+DrawAnimTime: {0.75}   // 掏出到手可用的时间（秒，原版 0.75）；与 DrawAnim 按下标配对，只写一个 = 共用
+DrawIdleTime: 1.5      // 掏出后进入待机的时间（秒，原版 1.5）
+IdleMinTime: 10        // 待机动作随机最短时间（秒，原版 10）
+IdleMaxTime: 15        // 待机动作随机最长时间（秒，原版 15）
+
+// ---------- 模型 ----------
+VModel: models/v_hegrenade.mdl   // 手上拿的模型
+PModel: models/p_hegrenade.mdl   // 别人看你身上的模型
+WModel: models/w_hegrenade.mdl   // 丢在地上的手雷模型
+
+// ---------- 移动 run 动作（公共函数 HandleWeaponRunIdle，任意武器都能用）（移动立刻播，松键立刻回待机）----------
+RunEnabled: 1                    // 1 = 开，0 = 关；不写 = 关（别的武器复用：WeaponIdle 里写一行 HandleWeaponRunIdle 即可）
+RunIdleAnim: 2                   // 跑动帧（只发一次，靠模型 sequence 的 loop 自己循环）
+
+// ---------- 检视动作（公共实现，任意武器写这两行即可；mp_csgoinspect 1 + 控制台 inspect 1）----------
+InspectAnim: {4}                 // 检视动作列表。只写一个 = 固定；写多个 = 每次检视随机挑（模型 v_hegrenade.mdl 里第几个 sequence）
+InspectTime: {3.0}               // 检视时长（秒），与 InspectAnim 按下标配对；只写一个 = 共用
+
+// ---------- 爆炸精灵（sprites/*.spr） ----------
+ExploSpr1: sprites/fexplo.spr    // 主爆炸精灵（原版 sprites/fexplo.spr）
+ExploScale1: 25                  // 主爆炸大小，乘 10 显示（25 = 2.5 倍，原版 25）
+ExploFramerate1: 30              // 主爆炸播放帧率（原版 30）
+ExploSpr2: sprites/eexplo.spr    // 副爆炸精灵（原版 sprites/eexplo.spr）
+ExploScale2: 30                  // 副爆炸大小（原版 30）
+ExploFramerate2: 30              // 副爆炸帧率（原版 30）
+
+// ---------- 音效（只有爆炸音可配，投掷音/拔栓音仍是代码原版） ----------
+ExplodeSound1: weapons/debris1.wav    // 爆炸音 1
+ExplodeSound2: weapons/debris2.wav    // 爆炸音 2
+ExplodeSound3: weapons/debris3.wav    // 爆炸音 3（三个随机播一个）
+
+// ---------- 常用调法 ----------
+// 手雷更多：     Amount: 2      MaxCarry: 3
+// 伤害更高：     Damage: 200
+// 炸得更快：     FuseTime: 0.8
+// 扔得更远：     ThrowSpeedMax: 1000    ThrowSpeedFactor: 8
+// 震动更猛：     ShakeAmplitude: 36
+// 抛物线更飘：   Gravity: 0.3        Friction: 0.5
+// 轨迹改红色：   TrailColorR: 255  TrailColorG: 60  TrailColorB: 40
+// 不要轨迹：     TrailEnabled: 0
+// 爆炸更大：     ExploScale1: 45    ExploScale2: 40
+// 换爆炸贴图：   ExploSpr1: sprites/fexplo1.spr
+// 检视动作不对： InspectAnim: 0 / 1 / 2 / 3 逐个试（取决于模型序列）
+// run 动作不对： RunIdleAnim 换成 0~3 试（手雷模型通常 0=待机、1=拉环、2=投掷、3=掏出，没有专门跑动帧）
+// 换轨迹图标：   TrailSprite: sprites/trail.spr

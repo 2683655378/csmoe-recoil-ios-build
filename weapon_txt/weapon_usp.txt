@@ -1,0 +1,35 @@
+// ============================================================
+// USP 配置（放到 csmoe/scripts/weapon_usp.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_usp.mdl
+PModel: models/p_usp.mdl
+WModel: models/w_usp.mdl
+ShellModel: models/pshell.mdl
+EventFile: events/usp.sc
+FireSound: weapons/usp1.wav
+FireSound2: weapons/usp2.wav
+FireSoundUnsil: weapons/usp_unsil-1.wav
+Amount: 12
+Clip: 12
+Weight: 5
+WalkSpeed: 250
+AccuracyBase: 0.92
+Damage: 34
+DamageSil: 30
+Range: 4096.0
+Penetration: 1
+RangeModifier: 0.79
+SpreadAir: 1.2
+SpreadRun: 0.225
+SpreadDuck: 0.08
+SpreadStand: 0.1
+RunSpeedThreshold: 0.0
+SpreadAirSil: 1.3
+SpreadRunSil: 0.25
+SpreadDuckSil: 0.125
+SpreadStandSil: 0.15
+ShootCycle: 0.225
+ReloadTime: 2.7

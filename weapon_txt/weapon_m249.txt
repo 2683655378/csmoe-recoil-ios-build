@@ -1,0 +1,20 @@
+// ============================================================
+// M249 配置（放到 csmoe/scripts/weapon_m249.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_m249.mdl
+PModel: models/p_m249.mdl
+WModel: models/w_m249.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/m249.sc
+FireSound: weapons/m249-1.wav
+FireSound2: weapons/m249-2.wav
+Amount: 100
+Clip: 100
+Weight: 25
+Range: 8192.0
+Penetration: 2
+RangeModifier: 0.97
+ReloadTime: 6.0

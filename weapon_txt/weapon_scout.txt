@@ -1,0 +1,20 @@
+// ============================================================
+// SCOUT 配置（放到 csmoe/scripts/weapon_scout.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_scout.mdl
+PModel: models/p_scout.mdl
+WModel: models/w_scout.mdl
+ShellModel: models/rshell_big.mdl
+EventFile: events/scout.sc
+FireSound: weapons/scout_fire-1.wav
+Amount: 10
+Clip: 10
+Weight: 30
+Damage: 75
+Range: 8192.0
+Penetration: 3
+RangeModifier: 0.98
+ReloadTime: 3.0

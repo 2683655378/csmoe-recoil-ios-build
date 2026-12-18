@@ -1,0 +1,83 @@
+// ============================================================
+// MP5NAVY 配置（放到 csmoe/scripts/weapon_mp5navy.txt）
+// CF 原版数据还原：射速 800 RPM / 低后坐 / 团型弹道 / 单发威力低
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/MP5/PV-MP5.mdl
+PModel: models/p_mp5.mdl
+WModel: models/w_mp5.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/mp5n.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MAIN/MP5/MP5_SHOOT_1.wav
+
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 30
+Weight: 25
+WalkSpeed: 250	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 9999
+
+// ---------- 伤害与穿透（CF 原版：单发威力偏低，远距离衰减明显） ----------
+Damage: 25
+DamageZB: 999
+RangeModifier: 0.80
+Penetration: 1
+
+// ---------- 散布 ----------
+BulletSpread: 0.04
+BulletSpreadWalking: 0.04
+BulletSpreadAir: 0.2
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.0
+AccuracyFactor: 220
+AccuracyAdd: 0.45
+AccuracyMax: 0.75
+
+// ---------- 射速 / 时间（CF 射速 800 发/分，间隔 0.075s） ----------
+ShootCycle: 0.075
+ReloadTime: 1.8
+FireAnimTime: 0.7
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {5.37}
+InspectRandom: 0
+
+// ---------- 开火动作帧号 ----------
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 7
+SweepAnim2: 8
+SweepAnim3: 9
+StopAnim: 10
+StopAnimTime: 0.35
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 2
+ReloadAnim: 1
+IdleAnim: 0
+
+// ---------- 后坐（CF 原版 MP5 后坐力小，弹道紧凑偏团型） ----------
+KickBackWalking: {0.8, 0.42, 0.3, 0.04, 4.5, 2.8, 6}
+KickBackNotOnGround: {0.45, 0.25, 0.18, 0.028, 2.8, 1.8, 10}
+KickBackDucking: {0.2, 0.13, 0.09, 0.014, 1.8, 0.9, 10}
+KickBackDefault: {0.22, 0.15, 0.11, 0.018, 2.0, 1.1, 10}
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+

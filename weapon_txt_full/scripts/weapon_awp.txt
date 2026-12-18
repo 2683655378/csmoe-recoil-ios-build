@@ -1,0 +1,100 @@
+// ============================================================
+// AWP 配置（放到 csmoe/scripts/weapon_awp.txt）
+// 键名和 M4A1 那套一致；没写或写错按默认值走
+// 没有这份 txt 时 AWP 整个不可用（不能掏出、不能开火、不能换弹）
+// ============================================================
+
+// ---------- 模型 ----------
+
+VModel: models/cf/MAIN/AWM/PV-AWM.mdl
+PModel: models/p_awp.mdl
+WModel: models/w_awp.mdl
+ShellModel: models/rshell_big.mdl
+EventFile: events/awp.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MAIN/AWM/AWM_SHOOT_1.wav
+ZoomSound: weapons/zoom.wav
+ScopeTexture: gfx/vgui/scope/AWM.tga
+ScopeTextureMove: gfx/vgui/scope/AWM_JUMP.tga
+ScopeTextureJump: gfx/vgui/scope/AWM_MOVE.tga
+
+ScopeAspect: 2.167
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 10
+Weight: 90
+WalkSpeed: 225	// 持枪移速（持这把枪时最高移动速度）
+WalkSpeedZoom: 150	// 开镜后移速
+// 备弹上限：随便填，写 9999 就是基本无限制
+MaxAmmo: 10
+
+// ---------- 伤害与穿透 ----------
+Damage: 125
+DamageZB: 265		// 生化（ZB / ZBS）伤害
+RangeModifier: 0.99
+Penetration: 3
+
+// ---------- 散布（绝对值，不是倍率） ----------
+SpreadAir: 0.85
+SpreadRun: 0.25
+SpreadWalk: 0.1
+SpreadDuck: 0.0
+SpreadStand: 0.001
+// 没开镜时额外加的散布
+SpreadUnzoomed: 0.08
+
+// ---------- 速度判定阈值（Length2D） ----------
+RunSpeedThreshold: 140
+WalkSpeedThreshold: 10
+
+// ---------- 射速 / 时间 ----------
+ShootCycle: 1.45
+// 部署（抬枪）时长：这段时间内不能开火、不能换弹、不能切枪
+DrawAnimTime: 1.45
+ZoomReadyTime: 0.3
+ZoomTime: 0.2
+
+ZoomInTime: 0.05   // 开镜
+ZoomOutTime: 0.18  // 退镜
+
+FireAnimTime: 2.0
+ReloadTime: 2.5
+IdleTime: 60
+EjectBrassTime: 0.55
+InspectReadyTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 开镜 ----------
+ZoomFov1: 40
+ZoomFov2: 10
+
+// ---------- 跑动动作 ----------
+// 模型里没有空闲跑动帧就填 RunEnabled: 0
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 开火动作帧号（客户端开火事件用） ----------
+ShootAnim1: 1
+ShootAnim2: 2
+ShootAnim3: 3
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 5
+ReloadAnim: 4
+IdleAnim: 0
+
+// ---------- 检视 ----------
+// 模型里必须真有这个帧号；万一检视帧不是 6，改成你模型对应的那帧
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {5.04}
+InspectRandom: 0
+
+// ---------- 开火后坐（punchangle 修正，原版固定 -2） ----------
+PunchKick: 3.5
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+

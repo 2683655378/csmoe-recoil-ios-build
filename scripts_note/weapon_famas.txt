@@ -1,0 +1,37 @@
+// ============================================================
+// FAMAS 配置（放到 csmoe/scripts/weapon_famas.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 240
+WModel: models/w_famas.mdl
+Amount: 25
+AccuracyBase: 0.2
+VModel: models/v_famas.mdl
+PModel: models/p_famas.mdl
+FireSound: weapons/famas-1.wav
+FireSound2: weapons/famas-2.wav
+ShellModel: models/rshell.mdl
+EventFile: events/famas.sc
+MaxAmmo: 90
+Clip: 25
+Weight: 75
+DrawAnim: 2
+BurstEnabled: 1
+SpreadBase: 0.03
+RunSpeedThreshold: 140.0
+SpreadAirAdd: 0.3
+SpreadRunAdd: 0.07
+SpreadStandFactor: 0.02
+SpreadPenalty: 0.01
+AccuracyFactor: 215.0
+AccuracyAdd: 0.3
+AccuracyMax: 1.0
+Range: 8192.0
+Penetration: 2
+RangeModifier: 0.96
+// DamageZB = （默认值来自代码里的变量，不写就沿用默认）
+ReloadAnim: 1
+IdleAnim: 0
+RunIdleAnim: 0

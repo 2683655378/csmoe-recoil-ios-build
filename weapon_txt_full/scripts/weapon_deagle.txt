@@ -1,0 +1,80 @@
+// ============================================================
+// DEAGLE（沙鹰）配置（放到 csmoe/scripts/weapon_deagle.txt）
+// 整把枪都读这张表；没写 / 写空的字段按默认值走
+// 默认值就是原版沙鹰手感，改哪个键就换哪个手感
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MINOR/DEAGLE/PV-DEAGLE.mdl
+PModel: models/p_deagle.mdl
+WModel: models/w_deagle.mdl
+ShellModel: models/pshell.mdl
+EventFile: events/deagle.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MINOR/DEAGLE/DEAGLE_SHOOT_1.wav
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999		// 出生带的子弹总量
+Clip: 7			// 弹匣容量
+Weight: 7
+WalkSpeed: 250	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 35		// 备弹上限：写 9999 就是基本无限制
+
+// ---------- 伤害与穿透 ----------
+Damage: 45
+DamageZB: 70		// 生化（ZB / ZBS）伤害
+RangeModifier: 0.81
+Penetration: 2
+Range: 4096
+
+// ---------- 散布 ----------
+// 实际散布 = 下面这个系数 ×（1 - 当前精度），精度越低越散
+SpreadStand: 0.13	// 站定
+SpreadDuck: 0.115	// 蹲下
+SpreadRun: 0.25		// 移动
+SpreadAir: 1.5		// 腾空
+RunSpeedThreshold: 140	// 判定「在跑」的速度门槛
+
+// ---------- 精度累积（连点越快越散，停手自动回满） ----------
+AccuracyBase: 0.9	// 满精度
+AccuracyMax: 0.9
+AccuracyMin: 0.55	// 最散时也保留的精度下限
+AccuracyWindow: 0.4	// 距上一发多久内开始算衰减
+AccuracyDecay: 0.35	// 衰减速度
+
+// ---------- 射速 / 时间 ----------
+ShootCycle: 0.2	// 两发之间的间隔（原版 0.3 - 0.075）
+ReloadTime: 2.2
+FireAnimTime: 0.5
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75	// 抬枪时长：这段时间内不能开火 / 换弹
+
+// ---------- 跑动动作 ----------
+// 开着 RunEnabled 之后，移动时播 RunIdleAnim 这一帧；蹲 / 跳不接 run
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 检视（原版两个动作：6 号 5.7 秒，7 号 8.54 秒） ----------
+InspectEnabled: 1
+InspectAnim: {6, 7}
+InspectTime: {5.7, 8.54}
+InspectRandom: 1	// 1 = 每次随机挑一个；0 = 永远只播 6
+
+// ---------- 动作帧号 ----------
+IdleAnim: 0
+DrawAnim: 5
+ReloadAnim: 4
+
+// ---------- 开火动作帧号（客户端开火事件用） ----------
+ShootAnim1: 1		// 有子弹时在这两帧里随机
+ShootAnim2: 2
+EmptyAnim: 3		// 打空那一下
+
+// ---------- 后坐 ----------
+PunchKick: 2.0		// 原来写死的 punchangle.x -= 2
+KickBackWalking: {0.9, 0.475, 0.35, 0.0425, 5.0, 3.0, 6}
+KickBackNotOnGround: {0.5, 0.275, 0.2, 0.03, 3.0, 2.0, 10}
+KickBackDucking: {0.3, 0.2, 0.15, 0.02, 2.5, 1.5, 10}
+KickBackDefault: {0.35, 0.225, 0.175, 0.025, 3.0, 2.0, 10}

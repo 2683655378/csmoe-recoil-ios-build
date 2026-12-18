@@ -1,0 +1,92 @@
+// ============================================================
+// GLOCK18（Glock 18）配置（放到 csmoe/scripts/weapon_glock18.txt）
+// 整把枪都读这张表；没写 / 写空的字段按默认值走，默认值就是原版手感
+// 右键切三连发 / 半自动也在本表（BurstEnabled）
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MINOR/GLOCK-18/PV-GLOCK-18.mdl
+PModel: models/p_glock18.mdl
+WModel: models/w_glock18.mdl
+ShellModel: models/pshell.mdl
+EventFile: events/glock18.sc
+
+// ---------- 音效 ----------
+FireSound: weapons/glock18-1.wav	// 三连发枪声
+FireSound2: weapons/glock18-2.wav	// 半自动枪声
+
+// ---------- 携带 / 弹匣 / 重量 / 备弹 ----------
+Amount: 9999		// 出生带的子弹总量
+Clip: 20			// 弹匣容量
+Weight: 5
+WalkSpeed: 250	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 120		// 备弹上限：写 9999 就是基本无限制
+
+// ---------- 伤害与穿透 ----------
+Damage: 30
+DamageZB: 300		// 生化（ZB / ZBS）伤害
+RangeModifier: 0.75
+Penetration: 1
+Range: 8192
+
+// ---------- 散布（半自动） ----------
+// 实际散布 = 下面这个系数 ×（1 - 当前精度）
+SpreadStand: 0.1	// 站定
+SpreadDuck: 0.075	// 蹲下
+SpreadRun: 0.165	// 移动
+SpreadAir: 1.0		// 腾空
+RunSpeedThreshold: 0	// 判定「在跑」的速度门槛，0 = 一动就算
+
+// ---------- 散布（三连发模式） ----------
+BurstSpreadStand: 0.3
+BurstSpreadDuck: 0.095
+BurstSpreadRun: 0.185
+BurstSpreadAir: 1.2
+
+// ---------- 精度累积（连点越快越散，停手自动回满） ----------
+AccuracyBase: 0.9	// 满精度
+AccuracyMax: 0.9
+AccuracyMin: 0.6	// 最散时保留的精度下限
+AccuracyWindow: 0.325	// 距上一发多久内开始算衰减
+AccuracyDecay: 0.275	// 衰减速度
+
+// ---------- 射速 / 时间 ----------
+ShootCycle: 0.15	// 半自动两发之间的间隔（原版 0.2 - 0.05）
+BurstCycle: 0.5		// 三连发的整体循环时间
+BurstInterval: 0.1	// 三连发内部每发间隔
+ReloadTime: 2.2
+FireAnimTime: 0.5	// 开火动作整段时长（这段时间不能插待机 / 跑动）
+IdleTime: 20
+InspectReadyTime: 0.75	// 掏枪后多久允许检视
+DrawAnimTime: 0.75	// 抬枪时长：这段时间内不能开火 / 换弹
+
+// ---------- 三连发 ----------
+BurstEnabled: 1		// 1 = 右键能切三连发；0 = 右键无效，只有半自动
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 动作帧号（与 deagle 同一套顺序） ----------
+// 0 待机 / 1 开火 / 2 开火2 / 3 空枪 / 4 换弹 / 5 掏枪
+IdleAnim: 0
+IdleAnimTime: 3.0625	// 一个待机动作播完，隔多久再播下一次
+DrawAnim: 5
+ReloadAnim: 4
+
+// ---------- 开火动作帧号（客户端开火事件用） ----------
+ShootAnim1: 1	// 有子弹时在这两帧里随机
+ShootAnim2: 2
+EmptyAnim: 3	// 打空那一下
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {5}
+InspectTime: {4.48}
+InspectRandom: 0
+
+PunchKick: 1.0
+KickBackWalking: {0.5, 0.3, 0.2, 0.02, 3.0, 2.0, 6}
+KickBackNotOnGround: {0.3, 0.2, 0.15, 0.015, 2.0, 1.5, 10}
+KickBackDucking: {0.2, 0.15, 0.12, 0.01, 2.0, 1.5, 10}
+KickBackDefault: {0.3, 0.2, 0.15, 0.015, 2.5, 1.5, 10}

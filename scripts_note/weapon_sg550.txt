@@ -1,0 +1,79 @@
+// ============================================================
+// SG550 配置 - scripts/weapon_sg550.txt
+// 键名与 ak47 / m4a1 / famas 完全一致；CF 化数值
+// 没写或写空的行 = 代码里的默认值
+// 没有这份 txt 时 SG550 整把枪不可用（不能掏出、不能开火、不能换弹）
+// ============================================================
+
+// ---------- 模型 / 音效 / 事件 ----------
+VModel: models/v_sg550.mdl
+PModel: models/p_sg550.mdl
+WModel: models/w_sg550.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/sg550.sc
+FireSound: weapons/sg550-1.wav		// 两支开火音随机
+FireSound2: weapons/sg550-2.wav
+ZoomSound: weapons/zoom.wav
+
+// ---------- 数值 ----------
+Amount: 30			// 出生携带弹药
+Clip: 30			// 弹匣容量
+Weight: 20			// 重量
+WalkSpeed: 210			// 持枪移速
+WalkSpeedZoom: 150		// 开镜移速
+MaxAmmo: 9999			// 备弹上限
+Damage: 70			// 单发伤害
+DamageBurst: 74			// 三连发模式伤害
+DamageZB: 84			// 生化 / 生化剧情伤害
+RangeModifier: 0.98
+Penetration: 2
+Range: 8192
+
+// ---------- 散布 ----------
+SpreadBase: 0.05		// 基础散布
+SpreadStandFactor: 0.05		// 站立：SpreadStandFactor * Accuracy
+SpreadRunAdd: 0.15		// 跑动：SpreadBase + SpreadRunAdd * Accuracy
+SpreadAirAdd: 0.45		// 空中：SpreadBase + SpreadAirAdd * Accuracy
+SpreadPenalty: 0.01		// 单发额外散布（非三连发时叠加）
+SpreadZoomAdd: 0.025		// 开镜时追加
+RunSpeedThreshold: 140		// 超过这个水平速度算跑动
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.2		// 初始精度
+AccuracyFactor: 215		// 发数^3 / AccuracyFactor
+AccuracyAdd: 0.3
+AccuracyMax: 1
+
+// ---------- 时间 ----------
+ShootCycle: 0.0825		// 两发间隔（CF 化）
+BurstCycle: 0.55		// 三连发整串间隔
+BurstInterval: 0.05		// 三连发内部间隔
+ReloadTime: 3.3			// 换弹时间
+FireAnimTime: 1.1		// 开火动作时长
+IdleTime: 60			// 待机多久回 idle
+InspectReadyTime: 0.75		// 掏出后多久允许检视
+DrawAnimTime: 0.75		// 掏出动作时长
+
+// ---------- 动作序列号 ----------
+IdleAnim: 0
+DrawAnim: 2
+ReloadAnim: 1
+ShootAnim1: 3			// 开火动作，事件里两支随机
+ShootAnim2: 5
+
+// ---------- 后坐力（每行 7 个数，缺项用默认）----------
+KickBackWalking: 1.5 0.45 0.225 0.05 6.5 2.5 7
+KickBackNotOnGround: 2.0 1.0 0.5 0.35 9.0 6.0 5
+KickBackDucking: 0.9 0.35 0.15 0.025 5.5 1.5 9
+KickBackDefault: 1.0 0.375 0.175 0.0375 5.75 1.75 8
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {3.52}
+InspectRandom: 0
+
+// ---------- 开关 ----------
+BurstEnabled: 0			// 1 = 每次扣扳机自动三连发（开镜仍走右键）
+RunEnabled: 1
+RunIdleAnim: 0

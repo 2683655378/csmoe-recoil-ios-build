@@ -1,0 +1,15 @@
+// ============================================================
+// M3 配置（放到 csmoe/scripts/weapon_m3.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_m3.mdl
+PModel: models/p_m3.mdl
+WModel: models/w_m3.mdl
+ShellModel: models/shotgunshell.mdl
+EventFile: events/m3.sc
+FireSound: weapons/m3-1.wav
+Amount: 8
+Clip: 8
+Weight: 20

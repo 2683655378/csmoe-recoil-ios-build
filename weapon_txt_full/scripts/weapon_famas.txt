@@ -1,0 +1,90 @@
+// ============================================================
+// FAMAS 配置（放到 csmoe/scripts/weapon_famas.txt）
+// 整把枪都读这张表；没写 / 写空的字段按默认值走，默认值就是原版手感
+// 右键切三连发 / 全自动也在本表（BurstEnabled）
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/FAMAS/PV-FAMAS.mdl
+PModel: models/p_famas.mdl
+WModel: models/w_famas.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/famas.sc
+
+// ---------- 音效 ----------
+FireSound: weapons/famas-1.wav		// 开火（两支随机）
+FireSound2: weapons/famas-2.wav
+
+// ---------- 携带 / 弹匣 / 重量 / 备弹 / 移速 ----------
+Amount: 9999		// 出生带的子弹总量
+Clip: 25			// 弹匣容量
+Weight: 25
+WalkSpeed: 240		// 持枪移速
+MaxAmmo: 250		// 备弹上限：写 9999 就是基本无限制
+
+// ---------- 伤害与穿透 ----------
+Damage: 35		// 全自动 / 单发
+DamageBurst: 40		// 三连发模式
+DamageZB: 30		// 生化（ZB / ZBS）伤害
+RangeModifier: 0.96
+Penetration: 2
+Range: 8192
+
+// ---------- 散布 ----------
+// 站定 = SpreadBase * 精度；移动 / 腾空 = SpreadBase + 附加系数 * 精度
+SpreadBase: 0.03
+SpreadStandFactor: 0.02		// 站定：SpreadBase * 精度（原版 0.02*acc）
+SpreadRunAdd: 0.07		// 移动：额外加 0.07*acc
+SpreadAirAdd: 0.3		// 腾空：额外加 0.3*acc
+SpreadPenalty: 0.01		// 非三连发模式每发再散一点
+RunSpeedThreshold: 140		// 判定「在跑」的速度门槛
+
+// ---------- 精度累积（连点越快越散） ----------
+AccuracyBase: 0.2		// 换弹 / 抬枪后的初始精度
+AccuracyFactor: 215.0		// 精度 = 发数^3 / 这个值 + AccuracyAdd
+AccuracyAdd: 0.3
+AccuracyMax: 1.0
+
+// ---------- 射速 / 时间 ----------
+ShootCycle: 0.0825	// 全自动 / 单发两发之间的间隔
+BurstCycle: 0.55	// 三连发的整体循环时间
+BurstInterval: 0.05	// 三连发内部每发间隔
+ReloadTime: 2.6
+FireAnimTime: 1.1	// 开火动作整段时长（这段时间不插待机 / 跑动）
+IdleTime: 20
+InspectReadyTime: 0.75	// 掏枪后多久允许检视
+DrawAnimTime: 1	// 抬枪时长：这段时间内不能开火 / 换弹
+
+// ---------- 三连发 ----------
+BurstEnabled: 1		// 1 = 右键能切三连发；0 = 右键无效
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 动作帧号 ----------
+// 0 待机 / 1 换弹 / 2 掏枪
+IdleAnim: 0
+DrawAnim: 2
+ReloadAnim: 1
+
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 7
+SweepAnim2: 8
+SweepAnim3: 9
+StopAnim: 10
+StopAnimTime: 0.35
+
+// ---------- 后坐 ----------
+KickBackWalking: {1, 0.45, 0.275, 0.05, 4, 2.5, 7}
+KickBackNotOnGround: {1.25, 0.45, 0.22, 0.18, 5.5, 4, 5}
+KickBackDucking: {0.575, 0.325, 0.2, 0.011, 3.25, 2, 8}
+KickBackDefault: {0.625, 0.375, 0.25, 0.0125, 3.5, 2.25, 8}
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {3.52}
+InspectRandom: 0

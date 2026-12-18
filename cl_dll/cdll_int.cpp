@@ -1,0 +1,707 @@
+/***
+*
+*	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
+*
+*	This product contains software technology licensed from Id
+*	Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
+*	All Rights Reserved.
+*
+*   Use, distribution, and modification of this source code and/or resulting
+*   object code is restricted to non-commercial enhancements to products from
+*   Valve LLC.  All other use, distribution, or modification is prohibited
+*   without written permission from Valve LLC.
+*
+****/
+
+
+//
+//  cdll_int.c
+//
+// this implementation handles the linking of the engine to the DLL
+//
+
+#include "hud.h"
+#include "cl_util.h"
+#include "parsemsg.h"
+#include "netadr.h"
+
+#include <string.h>
+//#include "interface.h" // not used here
+#include "render_api.h"
+#include "mobility_int.h"
+#include "vgui_parser.h"
+
+
+
+#include "entity_state.h"
+#include "usercmd.h"
+#include "ref_params.h"
+#include "cl_entity.h"
+#include "cdll_exp.h"
+#include "events.h"
+
+extern "C"
+{
+#include "pmtrace.h"
+#include "pm_shared.h"
+}
+
+using namespace cl;
+
+cl_enginefunc_t gEngfuncs = { };
+render_api_t gRenderAPI = { };
+mobile_engfuncs_t gMobileAPI = { };
+CHud gHUD;
+int g_iXash = 0; // indicates a buildnum
+int g_iMobileAPIVersion = 0;
+
+void InitInput (void);
+void IN_Commands( void );
+void Input_Shutdown (void);
+
+/*
+==========================
+	Initialize
+
+Called when the DLL is first loaded.
+==========================
+*/
+int DLLEXPORT Initialize( cl_enginefunc_t *pEnginefuncs, int iVersion )
+{
+	if (iVersion != CLDLL_INTERFACE_VERSION)
+		return 0;
+
+	gEngfuncs = *pEnginefuncs;
+
+	g_iXash = (int)CVAR_GET_FLOAT("build");
+
+	Game_HookEvents();
+
+	return 1;
+}
+
+
+/*
+=============
+HUD_Shutdown
+
+=============
+*/
+void DLLEXPORT HUD_Shutdown( void )
+{
+	gHUD.Shutdown();
+	Input_Shutdown();
+	Localize_Free();
+}
+
+
+/*
+================================
+HUD_GetHullBounds
+
+  Engine calls this to enumerate player collision hulls, for prediction.  Return 0 if the hullnumber doesn't exist.
+================================
+*/
+int DLLEXPORT HUD_GetHullBounds( int hullnumber, float *mins, float *maxs )
+{
+	int iret = 0;
+
+	switch ( hullnumber )
+	{
+	case 0:				// Normal player
+		Vector(-16, -16, -36).CopyToArray(mins);
+		Vector(16, 16, 36).CopyToArray(maxs);
+		iret = 1;
+		break;
+	case 1:				// Crouched player
+		Vector(-16, -16, -18).CopyToArray(mins);
+		Vector(16, 16, 18).CopyToArray(maxs);
+		iret = 1;
+		break;
+	case 2:				// Point based hull
+		Vector(0, 0, 0).CopyToArray(mins);
+		Vector(0, 0, 0).CopyToArray(maxs);
+		iret = 1;
+		break;
+	}
+
+	return iret;
+}
+
+/*
+================================
+HUD_ConnectionlessPacket
+
+ Return 1 if the packet is valid.  Set response_buffer_size if you want to send a response packet.  Incoming, it holds the max
+  size of the response_buffer, so you must zero it out if you choose not to respond.
+================================
+*/
+int	DLLEXPORT HUD_ConnectionlessPacket( const struct netadr_s *net_from, const char *args, char *response_buffer, int *response_buffer_size )
+{
+	// Parse stuff from args
+	// int max_buffer_size = *response_buffer_size;
+
+	// Zero it out since we aren't going to respond.
+	// If we wanted to response, we'd write data into response_buffer
+	*response_buffer_size = 0;
+
+	// Since we don't listen for anything here, just respond that it's a bogus message
+	// If we didn't reject the message, we'd return 1 for success instead.
+	return 0;
+}
+
+namespace cl { void EV_CS16_ResetImpactCfg( void ); }
+
+void DLLEXPORT HUD_PlayerMoveInit( struct playermove_s *ppmove )
+{
+	// 每次进图都重新读一次 scripts/impact_materials.txt
+	cl::EV_CS16_ResetImpactCfg();
+
+	PM_Init( ppmove );
+}
+
+char DLLEXPORT HUD_PlayerMoveTexture( char *name )
+{
+	return PM_FindTextureType( name );
+}
+
+namespace cl
+{
+	void EV_CS16_PlayerMoveRipple( const float *pOrigin, int iWaterLevel );
+	void EV_CS16_FrameRipple( void );
+}
+
+void DLLEXPORT HUD_PlayerMove( struct playermove_s *ppmove, int server )
+{
+	PM_Move( ppmove, server );
+
+
+}
+
+/*
+==========================
+	HUD_VidInit
+
+Called when the game initializes
+and whenever the vid_mode is changed
+so the HUD can reinitialize itself.
+==========================
+*/
+
+bool isLoaded = false;
+
+int DLLEXPORT HUD_VidInit( void )
+{
+	gHUD.VidInit();
+
+	isLoaded = true;
+
+	//VGui_Startup();
+
+	return 1;
+}
+
+/*
+==========================
+	HUD_Init
+
+Called whenever the client connects
+to a server.  Reinitializes all
+the hud variables.
+==========================
+*/
+
+namespace cl { void EV_CS16_WaterRippleAt( float x, float y, float z ); }
+
+int __MsgFunc_WaterRipple( const char *pszName, int iSize, void *pbuf )
+{
+	BufferReader reader( pszName, pbuf, iSize );
+
+	cl::EV_CS16_WaterRippleAt( reader.ReadCoord(), reader.ReadCoord(), reader.ReadCoord() );
+
+	return 1;
+}
+
+// 仓库配置全部登记成 FCVAR_ARCHIVE：退出游戏会写进 config.cfg，下次启动还在
+static void RegisterArmoryCvars( void )
+{
+	gEngfuncs.pfnRegisterVariable( "cl_character",    "", FCVAR_ARCHIVE );
+	gEngfuncs.pfnRegisterVariable( "cl_char_owned",   "", FCVAR_ARCHIVE );
+	gEngfuncs.pfnRegisterVariable( "cl_active_backpack", "", FCVAR_ARCHIVE );
+
+	static const char *slots[7] = { "primary", "secondary", "knife", "g1", "g2", "g3", "armor" };
+
+	for( int b = 1; b <= 7; b++ )
+	{
+		for( int i = 0; i < 7; i++ )
+		{
+			char name[80];
+			sprintf( name, "cl_bp%d_%s", b, slots[i] );
+			gEngfuncs.pfnRegisterVariable( name, "", FCVAR_ARCHIVE );
+		}
+	}
+}
+
+void HUD_BagInit( void );
+
+void DLLEXPORT HUD_Init( void )
+{
+	gEngfuncs.pfnHookUserMsg( "WaterRipple", __MsgFunc_WaterRipple );
+	recoil_engine::ClientRegister();
+
+	RegisterArmoryCvars();
+	HUD_BagInit();
+
+	InitInput();
+	gHUD.Init();
+	//Scheme_Init();
+}
+
+
+/*
+==========================
+	HUD_Redraw
+
+called every screen frame to
+redraw the HUD.
+===========================
+*/
+
+void HUD_BagFrame( void );
+
+int DLLEXPORT HUD_Redraw( float time, int intermission )
+{
+	HUD_BagFrame();
+	gHUD.Redraw( time, intermission );
+
+	return 1;
+}
+
+
+/*
+==========================
+	HUD_UpdateClientData
+
+called every time shared client
+dll/engine data gets changed,
+and gives the cdll a chance
+to modify the data.
+
+returns 1 if anything has been changed, 0 otherwise.
+==========================
+*/
+
+int DLLEXPORT HUD_UpdateClientData(client_data_t *pcldata, float flTime )
+{
+	IN_Commands();
+
+	const int rc = gHUD.UpdateClientData(pcldata, flTime);
+	recoil_engine::ClientAnimate(flTime);
+	return rc;
+}
+
+/*
+==========================
+	HUD_Reset
+
+Called at start and end of demos to restore to "non"HUD state.
+==========================
+*/
+
+void DLLEXPORT HUD_Reset( void )
+{
+	gHUD.VidInit();
+}
+
+/*
+=================
+HUD_GetRect
+
+VGui stub
+=================
+*/
+void getAbsExtents(int &x0, int &y0, int &x1, int &y1)
+{
+	x0 = gEngfuncs.GetWindowCenterX() - ScreenWidth / 2;
+	y0 = gEngfuncs.GetWindowCenterY() - ScreenHeight / 2;
+	x1 = gEngfuncs.GetWindowCenterX() + ScreenWidth / 2;
+	y1 = gEngfuncs.GetWindowCenterY() + ScreenHeight / 2;
+}
+
+/*
+==========================
+HUD_Frame
+
+Called by engine every frame that client .dll is loaded
+==========================
+*/
+
+/*
+==========================
+CF_UpdateViewModelHands
+
+按「当前角色 + 当前阵营」把手臂模型路径写给引擎：
+  models/player/GR_ULP/v_hand.mdl、BL_ULP、GR_SAS、BL_SAS
+引擎侧 cl_vhand_model 一变，第一人称手臂层就换成这个角色的手。
+==========================
+*/
+static void CF_UpdateViewModelHands( void )
+{
+	const char *sel = gEngfuncs.pfnGetCvarString( "cl_character" );
+	bool bFemale = ( sel && ( !strcmp( sel, "ulp_gr" ) || !strcmp( sel, "ulp_bl" ) || !strcmp( sel, "ulp" )));
+	const char *charname = bFemale ? "ULP" : "SAS";
+
+	char path[128];
+	const char *folder = NULL;
+
+	// 1) 首选：直接用本地玩家“当前实体模型”里带的角色文件夹。
+	//    服务器开局就按真实阵营+角色把 playermodel 设好（models/player/GR_SAS/GR_SAS.mdl ...），
+	//    所以这条路在第一帧就是对的；不像 g_iTeamNumber 要等 TeamInfo 消息到达，
+	//    切阵营/换角色进图时会残留上一局的阵营手臂，过一会儿才被纠正。
+	cl_entity_t *lp = gEngfuncs.GetLocalPlayer();
+
+	if( lp && lp->model && lp->model->name )
+	{
+		static const char *sFolders[] = { "GR_ULP", "BL_ULP", "GR_SAS", "BL_SAS" };
+
+		for( int i = 0; i < 4; i++ )
+		{
+			if( strstr( lp->model->name, sFolders[i] ))
+			{
+				folder = sFolders[i];
+				break;
+			}
+		}
+	}
+
+	if( folder )
+		snprintf( path, sizeof( path ), "models/player/%s/v_hand.mdl", folder );
+	else
+	{
+		// 2) 退路：阵营优先用本地实体自己的 team（1=潜伏 2=保卫，开局即有值），
+		//    再退到老的 g_iTeamNumber
+		int team = 0;
+
+		if( lp && lp->curstate.team > 0 )
+			team = lp->curstate.team;
+		else
+			team = g_iTeamNumber;
+
+		snprintf( path, sizeof( path ), "models/player/%s%s/v_hand.mdl",
+				( team == 2 ) ? "GR_" : "BL_", charname );
+	}
+
+	static char s_lastpath[128];
+
+	if( !strcmp( s_lastpath, path ))
+		return;
+
+	snprintf( s_lastpath, sizeof( s_lastpath ), "%s", path );
+	gEngfuncs.Cvar_Set( "cl_vhand_model", path );
+}
+
+void DLLEXPORT HUD_Frame( double time )
+{
+	CF_UpdateViewModelHands();
+
+	int extents[4];
+	getAbsExtents(extents[0], extents[1], extents[2], extents[3]);
+	gEngfuncs.VGui_ViewportPaintBackground(extents);
+
+}
+
+
+/*
+==========================
+HUD_VoiceStatus
+
+Called when a player starts or stops talking.
+==========================
+*/
+
+void DLLEXPORT HUD_VoiceStatus(int entindex, qboolean bTalking)
+{
+	gHUD.m_Radio.Voice( entindex, bTalking );
+}
+
+/*
+==========================
+HUD_DirectorEvent
+
+Called when a director event message was received
+==========================
+*/
+
+void DLLEXPORT HUD_DirectorMessage( int iSize, void *pbuf )
+{
+	 gHUD.m_Spectator.DirectorMessage( iSize, pbuf );
+}
+
+/*
+==========================
+HUD_GetRenderInterface
+
+Called when Xash3D sends render api to us
+==========================
+*/
+
+int DLLEXPORT HUD_GetRenderInterface( int version, render_api_t *renderfuncs, render_interface_t *callback )
+{
+	if( version != CL_RENDER_INTERFACE_VERSION )
+	{
+		return false;
+	}
+
+	gRenderAPI = *renderfuncs;
+
+	// we didn't send callbacks to engine, because we don't use it
+	// *callback = renderInterface;
+
+	// we have here a Host_Error, so check Xash for version
+#ifdef __ANDROID__
+	if( g_iXash < 3224 )
+	{
+		gRenderAPI.Host_Error("Xash3D Android version check failed!\nPlease update your Xash3D Android!\n");
+	}
+#endif
+
+	return true;
+}
+
+/*
+========================
+HUD_MobilityInterface
+========================
+*/
+int DLLEXPORT HUD_MobilityInterface( mobile_engfuncs_t *mobileapi )
+{
+	if( mobileapi->version != MOBILITY_API_VERSION )
+	{
+		gEngfuncs.Con_Printf("Client Error: Mobile API version mismatch. Got: %i, want: %i\n",
+			mobileapi->version, MOBILITY_API_VERSION);
+
+#ifdef __ANDROID__
+		if( gRenderAPI.Host_Error )
+		{
+			gRenderAPI.Host_Error("Xash3D Android version check failed!\nPlease update your Xash3D Android!\n");
+		}
+#endif
+		return 1;
+	}
+
+	g_iMobileAPIVersion = MOBILITY_API_VERSION;
+	gMobileAPI = *mobileapi;
+
+	return 0;
+}
+
+/*
+========================
+ClientFactory
+
+This function is never called, but it has to exist in order for the engine to load stuff from the client. - Solokiller
+Identification to detect whether the Client supports VGUI2.
+No need for Xash3D.
+========================
+*/
+extern "C" DLLEXPORT void* ClientFactory()
+{
+	return nullptr;
+}
+
+/*
+========================
+F
+
+For GoldSrc CS1.6 with VGUI2 to export client funcs.
+No need for Xash3D.
+========================
+*/
+#ifndef XASH_STATIC_GAMELIB
+extern "C" void DLLEXPORT F(void *pv) {
+	cldll_func_t *pcldll_func = reinterpret_cast<cldll_func_t *>(pv);
+
+	static cldll_func_t cldll_func = {
+		Initialize,
+		HUD_Init,
+		HUD_VidInit,
+		HUD_Redraw,
+		HUD_UpdateClientData,
+		HUD_Reset,
+		HUD_PlayerMove,
+		HUD_PlayerMoveInit,
+		HUD_PlayerMoveTexture,
+		IN_ActivateMouse,
+		IN_DeactivateMouse,
+		IN_MouseEvent,
+		IN_ClearStates,
+		IN_Accumulate,
+		CL_CreateMove,
+		CL_IsThirdPerson,
+		CL_CameraOffset,
+		KB_Find,
+		CAM_Think,
+		V_CalcRefdef,
+		HUD_AddEntity,
+		HUD_CreateEntities,
+		HUD_DrawNormalTriangles,
+		HUD_DrawTransparentTriangles,
+		HUD_StudioEvent,
+		HUD_PostRunCmd,
+		HUD_Shutdown,
+		HUD_TxferLocalOverrides,
+		HUD_ProcessPlayerState,
+		HUD_TxferPredictionData,
+		Demo_ReadBuffer,
+		HUD_ConnectionlessPacket,
+		HUD_GetHullBounds,
+		HUD_Frame,
+		HUD_Key_Event,
+		HUD_TempEntUpdate,
+		HUD_GetUserEntity,
+		HUD_VoiceStatus,
+		HUD_DirectorMessage,
+		HUD_GetStudioModelInterface,
+		nullptr,	// HUD_ChatInputPosition,
+		nullptr,	// HUD_GetPlayerTeam
+		ClientFactory,	// pfnGetClientFactory
+		HUD_GetRenderInterface,	// Xash3D pfnGetRenderInterface
+		nullptr,	// Xash3D pfnClipMoveToEntity
+		IN_ClientTouchEvent,	// SDL Xash pfnTouchEvent
+		nullptr,	// SDL Xash pfnMoveEvent
+		nullptr,	// SDL Xash pfnLookEvent
+		HUD_OnGUI,	// SDL Xash pfnOnGUI
+	};
+
+	*pcldll_func = cldll_func;
+}
+
+#else
+
+void DLLEXPORT IN_MouseEvent_CL( int mstate );
+void DLLEXPORT IN_ActivateMouse_CL( void );
+void DLLEXPORT IN_DeactivateMouse_CL( void );
+void DLLEXPORT V_CalcRefdef_CL( struct ref_params_s *pparams );
+int DLLEXPORT CL_IsThirdPerson_CL( void );
+
+extern "C" void DLLEXPORT F(void *pv) {
+	cldll_func_t *pcldll_func = reinterpret_cast<cldll_func_t *>(pv);
+
+	static cldll_func_t cldll_func = {
+			Initialize,
+			HUD_Init,
+			HUD_VidInit,
+			HUD_Redraw,
+			HUD_UpdateClientData,
+			HUD_Reset,
+			HUD_PlayerMove,
+			HUD_PlayerMoveInit,
+			HUD_PlayerMoveTexture,
+			IN_ActivateMouse_CL,
+			IN_DeactivateMouse_CL,
+			IN_MouseEvent_CL,
+			IN_ClearStates,
+			IN_Accumulate,
+			CL_CreateMove,
+			CL_IsThirdPerson_CL,
+			CL_CameraOffset,
+			KB_Find,
+			CAM_Think,
+			V_CalcRefdef_CL,
+			HUD_AddEntity,
+			HUD_CreateEntities,
+			HUD_DrawNormalTriangles,
+			HUD_DrawTransparentTriangles,
+			HUD_StudioEvent,
+			HUD_PostRunCmd,
+			HUD_Shutdown,
+			HUD_TxferLocalOverrides,
+			HUD_ProcessPlayerState,
+			HUD_TxferPredictionData,
+			Demo_ReadBuffer,
+			HUD_ConnectionlessPacket,
+			HUD_GetHullBounds,
+			HUD_Frame,
+			HUD_Key_Event,
+			HUD_TempEntUpdate,
+			HUD_GetUserEntity,
+			HUD_VoiceStatus,
+			HUD_DirectorMessage,
+			HUD_GetStudioModelInterface,
+			nullptr,	// HUD_ChatInputPosition,
+			nullptr,	// HUD_GetPlayerTeam
+			ClientFactory,	// pfnGetClientFactory
+			HUD_GetRenderInterface,	// Xash3D pfnGetRenderInterface
+			nullptr,	// Xash3D pfnClipMoveToEntity
+			IN_ClientTouchEvent,	// SDL Xash pfnTouchEvent
+			nullptr,	// SDL Xash pfnMoveEvent
+			nullptr,	// SDL Xash pfnLookEvent
+			HUD_OnGUI,	// SDL Xash pfnOnGUI
+	};
+
+	*pcldll_func = cldll_func;
+}
+
+typedef struct dllexport_s
+{
+	const char *name;
+	void *func;
+} dllexport_t;
+
+static dllexport_t switch_client_exports[] = {
+	{ "F", (void*)F },
+	{ "Initialize", (void*)Initialize },
+	{ "HUD_VidInit", (void*)HUD_VidInit },
+	{ "HUD_Init", (void*)HUD_Init },
+	{ "HUD_Shutdown", (void*)HUD_Shutdown },
+	{ "HUD_Redraw", (void*)HUD_Redraw },
+	{ "HUD_UpdateClientData", (void*)HUD_UpdateClientData },
+	{ "HUD_Reset", (void*)HUD_Reset },
+	{ "HUD_PlayerMove", (void*)HUD_PlayerMove },
+	{ "HUD_PlayerMoveInit", (void*)HUD_PlayerMoveInit },
+	{ "HUD_PlayerMoveTexture", (void*)HUD_PlayerMoveTexture },
+	{ "HUD_ConnectionlessPacket", (void*)HUD_ConnectionlessPacket },
+	{ "HUD_GetHullBounds", (void*)HUD_GetHullBounds },
+	{ "HUD_Frame", (void*)HUD_Frame },
+	{ "HUD_PostRunCmd", (void*)HUD_PostRunCmd },
+	{ "HUD_Key_Event", (void*)HUD_Key_Event },
+	{ "HUD_AddEntity", (void*)HUD_AddEntity },
+	{ "HUD_CreateEntities", (void*)HUD_CreateEntities },
+	{ "HUD_StudioEvent", (void*)HUD_StudioEvent },
+	{ "HUD_TxferLocalOverrides", (void*)HUD_TxferLocalOverrides },
+	{ "HUD_ProcessPlayerState", (void*)HUD_ProcessPlayerState },
+	{ "HUD_TxferPredictionData", (void*)HUD_TxferPredictionData },
+	{ "HUD_TempEntUpdate", (void*)HUD_TempEntUpdate },
+	{ "HUD_DrawNormalTriangles", (void*)HUD_DrawNormalTriangles },
+	{ "HUD_DrawTransparentTriangles", (void*)HUD_DrawTransparentTriangles },
+	{ "HUD_GetUserEntity", (void*)HUD_GetUserEntity },
+	{ "Demo_ReadBuffer", (void*)Demo_ReadBuffer },
+	{ "CAM_Think", (void*)CAM_Think },
+	{ "CL_IsThirdPerson", (void*)CL_IsThirdPerson_CL },
+	{ "CL_CameraOffset", (void*)CL_CameraOffset },
+	{ "CL_CreateMove", (void*)CL_CreateMove },
+	{ "IN_ActivateMouse", (void*)IN_ActivateMouse_CL },
+	{ "IN_DeactivateMouse", (void*)IN_DeactivateMouse_CL },
+	{ "IN_MouseEvent", (void*)IN_MouseEvent_CL },
+	{ "IN_Accumulate", (void*)IN_Accumulate },
+	{ "IN_ClearStates", (void*)IN_ClearStates },
+	{ "V_CalcRefdef", (void*)V_CalcRefdef_CL },
+	{ "KB_Find", (void*)KB_Find },
+	{ "HUD_GetStudioModelInterface", (void*)HUD_GetStudioModelInterface },
+	{ "HUD_DirectorMessage", (void*)HUD_DirectorMessage },
+	{ "HUD_VoiceStatus", (void*)HUD_VoiceStatus },
+#ifndef _WIN32
+	{ "IN_ClientMoveEvent", (void*)IN_ClientMoveEvent}, // Xash3D ext
+	{ "IN_ClientLookEvent", (void*)IN_ClientLookEvent}, // Xash3D ext
+#endif
+	{ "HUD_OnGUI", (void*)HUD_OnGUI },
+	{ NULL, NULL },
+};
+
+extern "C" int dll_register( const char *name, dllexport_t *exports );
+
+extern "C" int switch_installdll_client( void )
+{
+	return dll_register( "client", switch_client_exports );
+}
+#endif

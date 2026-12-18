@@ -1,0 +1,27 @@
+// ============================================================
+// P228 配置（放到 csmoe/scripts/weapon_p228.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_p228.mdl
+PModel: models/p_p228.mdl
+WModel: models/w_p228.mdl
+ShellModel: models/pshell.mdl
+EventFile: events/p228.sc
+FireSound: weapons/p228-1.wav
+Amount: 13
+Clip: 13
+Weight: 5
+WalkSpeed: 250.0
+AccuracyBase: 0.9
+Damage: 32
+Range: 4096.0
+Penetration: 1
+RangeModifier: 0.8
+ShootCycle: 0.2
+SpreadAir: 1.5
+SpreadRun: 0.255
+SpreadDuck: 0.075
+SpreadStand: 0.15
+ReloadTime: 2.2

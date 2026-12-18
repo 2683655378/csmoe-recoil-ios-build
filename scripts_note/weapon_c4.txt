@@ -1,0 +1,41 @@
+// weapon_c4 配置 - scripts/weapon_c4.txt
+// 键名与 ak47 / m4a1 / famas 一致；下面的数值就是 cpp 里原来写死的值，改 txt 即可
+// 缺文件时这把武器按不可用处理；改完重进地图生效（服务端可 sv_reload_weapon_config 热重载）
+// 行尾 // 后是注释，不影响读取
+
+// ---------- 模型 / 音效 / 事件 ----------
+WModel: models/w_backpack.mdl
+VModel: models/v_c4.mdl
+PModel: models/p_c4.mdl
+ClickSound: weapons/c4_click.wav
+PlantSound: weapons/c4_plant.wav
+
+// ---------- 数值 ----------
+WalkSpeed: 250
+Amount: 1
+Weight: 3
+ArmTime: 3
+
+// ---------- 时间 ----------
+FallThinkTime: 0.1
+HolsterTime: 0.5
+RetryTime: 1
+ArmTickCycle: 0.3
+IdleMinTime: 10
+IdleMaxTime: 15
+CancelRetryTime: 1.5
+
+// ---------- 动作序列号 / 手持武器类型 ----------
+DrawAnim: 1
+DrawAnimTime: 0.75
+AnimExt: c4		// 手持武器类型，DefaultDeploy 的动作组（rifle/pistol/carbine/mp5/onehanded/ak47…）
+ArmAnim: 3
+IdleAnim: 0
+DropAnimTime: 0.75
+DropAnim: 2
+
+// ---------- 检视（基类按 classname 读同一份 txt）----------
+InspectEnabled: 1			// 1 开 0 关；InspectAnim 不给 = 不检视
+// InspectAnim: {6}		// 动作帧，可写 {a,b}
+// InspectTime: {3.52}		// 与动作帧一一配对
+// InspectRandom: 0		// 多个动作时 1=随机 0=只播第一个

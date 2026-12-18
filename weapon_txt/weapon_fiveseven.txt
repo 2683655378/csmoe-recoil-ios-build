@@ -1,0 +1,26 @@
+// ============================================================
+// FIVESEVEN 配置（放到 csmoe/scripts/weapon_fiveseven.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_fiveseven.mdl
+PModel: models/p_fiveseven.mdl
+WModel: models/w_fiveseven.mdl
+ShellModel: models/pshell.mdl
+EventFile: events/fiveseven.sc
+FireSound: weapons/fiveseven-1.wav
+Amount: 20
+Clip: 20
+Weight: 5
+WalkSpeed: 250.0
+Damage: 20
+Range: 4096.0
+Penetration: 1
+RangeModifier: 0.885
+ShootCycle: 0.2
+SpreadAir: 1.5
+SpreadRun: 0.255
+SpreadDuck: 0.075
+SpreadStand: 0.15
+ReloadTime: 2.7

@@ -1,0 +1,33 @@
+原版数值参考（从源码提取，供填写时对照）
+
+AK-47            伤害 36   弹匣 30   弹药 762Nato      换弹 2.4
+M4A1             伤害 33   弹匣 30   弹药 556Nato      换弹 -
+Galil            伤害 -    弹匣 35   弹药 556Nato      换弹 -
+FAMAS            伤害 -    弹匣 25   弹药 556Nato      换弹 -
+SG552            伤害 33   弹匣 30   弹药 556Nato      换弹 -
+AUG              伤害 -    弹匣 30   弹药 556Nato      换弹 -
+Scout            伤害 75   弹匣 10   弹药 762Nato      换弹 -
+AWP              伤害 -    弹匣 10   弹药 338Magnum    换弹 -
+SG550            伤害 -    弹匣 30   弹药 556Nato      换弹 -
+G3SG1            伤害 -    弹匣 20   弹药 762Nato      换弹 -
+M3               伤害 -    弹匣 8    弹药 buckshot     换弹 -
+XM1014           伤害 -    弹匣 7    弹药 buckshot     换弹 -
+M249             伤害 -    弹匣 100  弹药 556Nato      换弹 -
+MP5 Navy         伤害 26   弹匣 30   弹药 9mm          换弹 -
+TMP              伤害 20   弹匣 30   弹药 9mm          换弹 -
+MAC-10           伤害 29   弹匣 30   弹药 45acp        换弹 -
+UMP45            伤害 30   弹匣 25   弹药 45acp        换弹 -
+P90              伤害 21   弹匣 50   弹药 57mm         换弹 -
+Glock 18         伤害 25   弹匣 20   弹药 9mm          换弹 -
+USP              伤害 -    弹匣 12   弹药 45acp        换弹 -
+P228             伤害 32   弹匣 13   弹药 357sig       换弹 -
+Desert Eagle     伤害 -    弹匣 7    弹药 50AE         换弹 -
+Elite            伤害 1    弹匣 30   弹药 9mm          换弹 -
+Five-Seven       伤害 20   弹匣 20   弹药 57mm         换弹 -
+Knife            伤害 -    弹匣 -    弹药 -            换弹 -
+HE Grenade       伤害 -    弹匣 -    弹药 -            换弹 -
+Flashbang        伤害 -    弹匣 -    弹药 -            换弹 -
+Smoke Grenade    伤害 -    弹匣 -    弹药 -            换弹 -
+
+射速/散布的原始值写在各武器 PrimaryAttack 里，没有统一常量表；
+想让某把枪变快变准，直接填 ShootCycle / BulletSpread 即可，留空就用原版。

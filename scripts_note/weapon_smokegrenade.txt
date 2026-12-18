@@ -1,0 +1,71 @@
+// ============================================================
+// 烟雾弹（Smoke Grenade）参数 - scripts/weapon_smokegrenade.txt
+// 改完重进地图生效；每个字段留空 = 用代码里的原版值
+// 行尾 // 之后是注释，不参与读取
+// ============================================================
+
+// ---------- 携带 ----------
+Amount: 1              // 每次补给给几个（原版 1）
+MaxCarry: 1            // 最多能带几个（原版 1）
+Weight: 2              // 重量，影响移动速度（原版 2）
+
+// ---------- 伤害 ----------
+Damage: 4              // 烟雾弹伤害值（原版 4）
+
+// ---------- 抛物线（飞行轨迹） ----------
+Gravity: 0.5           // 飞行重力，越小飞得越飘（原版 0.5）
+Friction: 0.8          // 落地摩擦，越大越容易停（原版 0.8）
+
+// 轨迹光带
+TrailEnabled: 1        // 1 显示飞行轨迹，0 关闭（原版 1）
+TrailLife: 10          // 光带持续帧数（原版 10）
+TrailWidth: 4          // 光带宽度（原版 4）
+TrailColorR: 255       // 轨迹颜色 R（原版 255）
+TrailColorG: 255       // 轨迹颜色 G（原版 255）
+TrailColorB: 255       // 轨迹颜色 B（原版 255）
+TrailAlpha: 255        // 轨迹透明度（原版 255）
+TrailSprite: sprites/laserbeam.spr  // 轨迹光带用的 SPR
+
+// ---------- 爆炸时间与投掷距离 ----------
+FuseTime: 1.5          // 拔栓到起烟的秒数（原版 1.5）
+ThrowSpeedFactor: 6    // 投掷速度系数，越大扔越远（原版 6）
+ThrowSpeedMax: 750     // 投掷速度上限（原版 750）
+
+// ---------- 模型动作（帧号，对应 v_smokegrenade.mdl 的动画序号） ----------
+IdleAnim: 0            // 待机动作帧（原版 0）
+PullPinAnim: 1         // 拔栓动作帧（原版 1）
+ThrowAnim: 2           // 投出动作帧（原版 2）
+DrawAnim: {3}           // 掏出动作帧（原版 3）。只写一个 = 固定；写多个 = 每次掏出随机挑
+
+// ---------- 各动作时长 ----------
+PullPinAnimTime: 0.5   // 拔栓动作用时（秒，原版 0.5）
+ThrowAnimTime: 0.5     // 投出后再次可投的冷却（秒，原版 0.5）
+ThrowIdleTime: 0.75    // 投出后回到待机的时间（秒，原版 0.75）
+DrawAnimTime: {0.75}   // 掏出到手可用的时间（秒，原版 0.75）；与 DrawAnim 按下标配对，只写一个 = 共用
+DrawIdleTime: 1.5      // 掏出后进入待机的时间（秒，原版 1.5）
+IdleShortTime: 2.5     // 小概率短待机时长（秒，原版 75.0/30 = 2.5）
+IdleMinTime: 10        // 待机动作随机最短时间（秒，原版 10）
+IdleMaxTime: 15        // 待机动作随机最长时间（秒，原版 15）
+
+// ---------- 模型 ----------
+VModel: models/v_smokegrenade.mdl    // 手上拿的模型
+PModel: models/p_smokegrenade.mdl    // 别人看你身上的模型
+WModel: models/w_smokegrenade.mdl    // 丢在地上的烟雾弹模型
+
+// ---------- 移动 run 动作（公共函数 HandleWeaponRunIdle，任意武器都能用） ----------
+RunEnabled: 1                    // 1 = 开，0 = 关；不写 = 关（别的武器复用：WeaponIdle 里写一行 HandleWeaponRunIdle 即可）
+RunIdleAnim: 2                   // 跑动帧（只发一次，靠模型 sequence 的 loop 自己循环）
+
+// ---------- 检视动作（公共实现，任意武器写这两行即可；mp_csgoinspect 1 + 控制台 inspect 1）----------
+InspectAnim: {4}                 // 检视动作列表。只写一个 = 固定；写多个 = 每次检视随机挑
+InspectTime: {3.0}               // 检视时长（秒），与 InspectAnim 按下标配对；只写一个 = 共用
+
+// ---------- 音效（爆炸/起烟音可配，拔栓音单独一项） ----------
+ExplodeSound1: weapons/sg_explode.wav    // 起烟时的爆发音
+PinPullSound: weapons/pinpull.wav        // 拔栓音
+
+// ---------- 常用调法 ----------
+// 带更多：     Amount: 2      MaxCarry: 2
+// 起烟更快：   FuseTime: 1.0
+// 扔得更远：   ThrowSpeedMax: 1000    ThrowSpeedFactor: 8
+// 不要轨迹：   TrailEnabled: 0

@@ -1,0 +1,35 @@
+// ============================================================
+// GALIL 配置（放到 csmoe/scripts/weapon_galil.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 240
+WModel: models/w_galil.mdl
+Amount: 9999
+MaxAmmo: 9999
+AccuracyBase: 0.2
+VModel: models/v_galil.mdl
+PModel: models/p_galil.mdl
+FireSound: weapons/galil-1.wav
+ShellModel: models/rshell.mdl
+EventFile: events/galil.sc
+Clip: 35
+Weight: 25
+DrawAnim: 2
+BulletSpread: 0.0375
+SpreadWalking: 0.04
+AccuracyWalking: 0.07
+SpreadNotOnGround: 0.04
+AccuracyNotOnGround: 0.3
+AccuracyFactor: 200.0
+AccuracyAdd: 0.35
+AccuracyMax: 1.25
+StopAnim: 11
+Damage: 30
+DamageZB: 30
+Penetration: 2
+RangeModifier: 0.98
+ReloadAnim: 1
+IdleAnim: 0
+RunIdleAnim: 0

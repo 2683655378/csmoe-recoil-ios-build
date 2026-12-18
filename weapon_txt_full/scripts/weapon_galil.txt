@@ -1,0 +1,85 @@
+// ============================================================
+// Galil 配置（放到 csmoe/scripts/weapon_galil.txt）
+// CF 端游原版数据还原：射速约 667 RPM / 威力介于 M4-AK / T 字弹道 / 穿透差
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/GALIL_AR/PV-GALIL_AR.mdl
+PModel: models/p_galil.mdl
+WModel: models/w_galil.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/galil.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MAIN/RI_GALIL/RI_GALIL_SHOOT_1.wav
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 35
+Weight: 25
+WalkSpeed: 240	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 250
+
+// ---------- 伤害与穿透（威力略高于 M4、低于 AK，穿透差） ----------
+Damage: 40
+DamageZB: 999
+RangeModifier: 0.95
+Penetration: 1
+
+// ---------- 散布 ----------
+BulletSpread: 0.0375
+SpreadWalking: 0.04
+SpreadNotOnGround: 0.04
+AccuracyWalking: 0.07
+AccuracyNotOnGround: 0.3
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.2
+AccuracyFactor: 200
+AccuracyAdd: 0.35
+AccuracyMax: 1.25
+
+// ---------- 射速 / 时间（略快于 AK，约 667 RPM） ----------
+ShootCycle: 0.09
+ReloadTime: 2.45
+FireAnimTime: 0.9
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {3.67}
+InspectRandom: 0
+
+// ---------- 开火动作帧号 ----------
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 7
+SweepAnim2: 8
+SweepAnim3: 9
+StopAnim: 10
+StopAnimTime: 0.35
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 2
+ReloadAnim: 1
+IdleAnim: 0
+
+// ---------- 后坐（低于 AK，上扬幅度约 AK 的 70%，T 字弹道易控） ----------
+KickBackWalking: {0.8, 0.42, 0.26, 0.042, 3.6, 2.8, 7}
+KickBackNotOnGround: {1.0, 0.48, 0.22, 0.14, 5.0, 3.3, 6}
+KickBackDucking: {0.55, 0.28, 0.18, 0.012, 3.0, 1.9, 7}
+KickBackDefault: {0.6, 0.33, 0.23, 0.014, 3.3, 2.1, 7}
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+ReloadLock: 1.43
+

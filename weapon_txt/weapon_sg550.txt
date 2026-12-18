@@ -1,0 +1,19 @@
+// ============================================================
+// SG550 配置（放到 csmoe/scripts/weapon_sg550.txt）
+// Key: Value；某行删掉/写错就按 cpp 默认值走；整份文件缺失则这把枪整把不可用
+// 下面都是当前 cpp 的默认值，改哪个就改哪行数字
+// ============================================================
+
+VModel: models/v_sg550.mdl
+PModel: models/p_sg550.mdl
+WModel: models/w_sg550.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/sg550.sc
+FireSound: weapons/sg550-1.wav
+Amount: 30
+Clip: 30
+Weight: 20
+Range: 8192.0
+Penetration: 2
+RangeModifier: 0.98
+ReloadTime: 4.0

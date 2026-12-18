@@ -1,0 +1,38 @@
+// ============================================================
+// 沙漠之鹰 配置（放到 csmoe/scripts/weapon_deagle.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 250
+WModel: models/w_deagle.mdl
+Amount: 9999
+MaxAmmo: 9999
+AccuracyBase: 0.9
+VModel: models/v_deagle.mdl
+PModel: models/p_deagle.mdl
+ShieldVModel: models/shield/v_shield_deagle.mdl
+FireSound: weapons/deagle-1.wav
+ShellModel: models/pshell.mdl
+EventFile: events/deagle.sc
+Clip: 7
+Weight: 7
+DrawAnim: 5
+SpreadAir: 1.5
+SpreadRun: 0.25
+SpreadDuck: 0.115
+SpreadStand: 0.13
+RunSpeedThreshold: 140.0
+AccuracyWindow: 0.4
+AccuracyDecay: 0.35
+AccuracyMax: 0.9
+AccuracyMin: 0.55
+Range: 4096.0
+Penetration: 2
+RangeModifier: 0.81
+PunchKick: 2.0
+ReloadAnim: 4
+IdleAnim: 0
+RunIdleAnim: 0
+Damage: 56
+DamageZB: 56

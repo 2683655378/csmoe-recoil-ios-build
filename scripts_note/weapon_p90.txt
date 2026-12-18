@@ -1,0 +1,33 @@
+// ============================================================
+// P90 配置（放到 csmoe/scripts/weapon_p90.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 245
+WModel: models/w_p90.mdl
+Amount: 9999
+MaxAmmo: 9999
+AccuracyBase: 0.2
+VModel: models/v_p90.mdl
+PModel: models/p_p90.mdl
+FireSound: weapons/p90-1.wav
+ShellModel: models/rshell.mdl
+EventFile: events/p90.sc
+Clip: 50
+Weight: 26
+DrawAnim: 2
+BulletSpread: 0.045
+BulletSpreadWalking: 0.045
+BulletSpreadAir: 0.3
+AccuracyFactor: 175
+AccuracyAdd: 0.45
+AccuracyMax: 1.0
+StopAnim: 11
+Damage: 21
+DamageZB: 21
+Penetration: 1
+RangeModifier: 0.885
+ReloadAnim: 1
+IdleAnim: 0
+RunIdleAnim: 0

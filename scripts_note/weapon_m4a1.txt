@@ -1,0 +1,75 @@
+// ============================================================
+// M4A1 配置（放到 csmoe/scripts/weapon_m4a1.txt）
+// Key: Value，改完重进地图生效；没写或写错的行按默认值走
+// 动作帧号和 AK47 同一套：0 待机 / 1 换弹 / 2 掏枪 / 3~5 连发 / 6 检视
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/M4A1/PV-M4A1.mdl
+PModel: models/p_m4a1.mdl
+WModel: models/w_m4a1.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/m4a1.sc
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 100
+Weight: 25
+WalkSpeed: 230	// 持枪移速（持这把枪时最高移动速度）
+// 备弹上限：随便填，写 9999 就是基本无限制
+MaxAmmo: 250
+
+// ---------- 伤害与穿透 ----------
+Damage: 40
+DamageZB: 500
+RangeModifier: 0.97
+Penetration: 2
+
+BulletSpread: 0.02
+SpreadWalking: 0.035
+SpreadNotOnGround: 0.035
+AccuracyWalking: 0.07
+AccuracyNotOnGround: 0.4
+
+// ---------- 精度累积（打连发会越飘） ----------
+// 精度 = 已发弹数^3 / AccuracyFactor + AccuracyAdd，上限 AccuracyMax
+AccuracyBase: 0.2
+AccuracyFactor: 220
+AccuracyAdd: 0.3
+AccuracyMax: 1.0
+
+// ---------- 射速 / 时间 ----------
+ShootCycle: 0.0875
+ReloadTime: 2.4
+FireAnimTime: 0.7
+IdleTime: 20
+
+RunEnabled: 1
+RunIdleAnim: 6
+
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 8
+SweepAnim2: 9
+SweepAnim3: 10
+StopAnim: 11
+StopAnimTime: 0.35
+
+DrawAnim: 2
+DrawAnimTime: 0.75
+ReloadAnim: 1
+IdleAnim: 0
+
+FireSound: weapons/m4a1_unsil-1.wav
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {5}
+InspectTime: {4.48}
+InspectRandom: 0
+
+KickBackWalking: {1.0, 0.45, 0.28, 0.045, 3.75, 3.0, 7}
+KickBackNotOnGround: {1.2, 0.5, 0.23, 0.15, 5.5, 3.5, 6}
+KickBackDucking: {0.6, 0.3, 0.2, 0.0125, 3.25, 2.0, 7}
+KickBackDefault: {0.65, 0.35, 0.25, 0.015, 3.5, 2.25, 7}

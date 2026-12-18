@@ -1,0 +1,85 @@
+// ============================================================
+// AK47 配置（放到 csmoe/scripts/weapon_ak47.txt）
+// CF 端游原版数据还原：射速 600 RPM / 高单发伤害 / 高后坐“7”字弹道
+// ============================================================
+
+// ---------- 模型 ----------
+VModel: models/cf/MAIN/AK47/PV-AK47.mdl
+PModel: models/p_ak47.mdl
+WModel: models/w_ak47.mdl
+ShellModel: models/rshell.mdl
+EventFile: events/ak47.sc
+
+// ---------- 音效 ----------
+FireSound: SUIC_SOUNDS/MAIN/AK47/AK47_SHOOT_1.wav
+
+// ---------- 携带 / 弹匣 / 重量 ----------
+Amount: 9999
+Clip: 35
+Weight: 25
+WalkSpeed: 221	// 持枪移速（持这把枪时最高移动速度）
+MaxAmmo: 250
+
+// ---------- 伤害与穿透（高单发威力，穿木能力一般） ----------
+Damage: 40
+DamageZB: 999
+RangeModifier: 0.96
+Penetration: 1
+
+// ---------- 散布 ----------
+BulletSpread: 0.0275
+SpreadWalking: 0.04
+SpreadNotOnGround: 0.04
+AccuracyWalking: 0.07
+AccuracyNotOnGround: 0.4
+
+// ---------- 精度累积 ----------
+AccuracyBase: 0.2
+AccuracyFactor: 200
+AccuracyAdd: 0.35
+AccuracyMax: 1.25
+
+// ---------- 射速 / 时间（CF 原版约 600 RPM，间隔 0.1s） ----------
+ShootCycle: 0.1
+ReloadTime: 2.45
+FireAnimTime: 0.9
+IdleTime: 20
+InspectReadyTime: 0.75
+DrawAnimTime: 0.75
+StopAnimTime: 0.35
+
+// ---------- 跑动动作 ----------
+RunEnabled: 1
+RunIdleAnim: 6
+
+// ---------- 检视 ----------
+InspectEnabled: 1
+InspectAnim: {6}
+InspectTime: {4.48}
+InspectRandom: 0
+
+// ---------- 开火动作帧号 ----------
+ShootAnim1: 3
+ShootAnim2: 4
+ShootAnim3: 5
+SweepAnim1: 8
+SweepAnim2: 9
+SweepAnim3: 10
+StopAnim: 11
+StopAnimTime: 0.35
+
+// ---------- 其它动作帧号 ----------
+DrawAnim: 2
+ReloadAnim: 1
+IdleAnim: 0
+
+// ---------- 后坐（CF 原版：前几发急剧上抬，随后“7”字摆动） ----------
+KickBackWalking: {1.2, 0.4, 0.22, 0.045, 6.0, 2.2, 7}
+KickBackNotOnGround: {1.8, 0.9, 0.48, 0.32, 8.5, 5.5, 5}
+KickBackDucking: {0.8, 0.32, 0.14, 0.023, 5.0, 1.3, 9}
+KickBackDefault: {0.95, 0.35, 0.17, 0.035, 5.5, 1.6, 8}
+
+// ---------- 补齐项（之前只在 cpp 里，现在都能改） ----------
+Range: 8192
+ReloadLock: 1.9
+

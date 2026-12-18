@@ -1,0 +1,42 @@
+// ============================================================
+// GLOCK18 配置（放到 csmoe/scripts/weapon_glock18.txt）
+// Key: Value，改完重进地图生效；没写/写错的行按 cpp 默认值走
+// 本文件由 cpp 默认值导出，想改哪项改哪项数值即可
+// ============================================================
+
+WalkSpeed: 250
+WModel: models/w_glock18.mdl
+Amount: 20
+AccuracyBase: 0.9
+VModel: models/v_glock18.mdl
+PModel: models/p_glock18.mdl
+FireSound: weapons/glock18-1.wav
+ShellModel: models/pshell.mdl
+EventFile: events/glock18.sc
+MaxAmmo: 120
+Clip: 20
+Weight: 5
+DrawAnim: 5
+BurstEnabled: 1
+RunSpeedThreshold: 0.0
+BurstSpreadAir: 1.2
+BurstSpreadRun: 0.185
+BurstSpreadDuck: 0.095
+BurstSpreadStand: 0.3
+SpreadAir: 1.0
+SpreadRun: 0.165
+SpreadDuck: 0.075
+SpreadStand: 0.1
+AccuracyWindow: 0.325
+AccuracyDecay: 0.275
+AccuracyMax: 0.9
+AccuracyMin: 0.6
+Range: 8192.0
+Penetration: 1
+RangeModifier: 0.75
+PunchKick: 1.0
+Damage: 25
+DamageZB: 25
+ReloadAnim: 4
+IdleAnim: 0
+RunIdleAnim: 0
