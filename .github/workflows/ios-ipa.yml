@@ -1,0 +1,83 @@
+name: Build unsigned iOS IPA
+
+# 在 GitHub 的 macOS runner 上编译，产出未签名 ipa
+# 下载后用 Sideloadly / AltStore / TrollStore 自签安装
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: '构建配置'
+        required: true
+        default: 'Release'
+        type: choice
+        options: [Release, Debug]
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+
+    steps:
+      - name: 拉代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 环境自检
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          cmake --version | head -1
+
+      - name: 备用 SDL2（仓库里没带时兜底）
+        run: |
+          if [ ! -f SDL2/include/SDL.h ]; then
+            echo "::warning::仓库里没有 SDL2，拉官方 release-2.0.20 代替，版本可能与本工程不一致"
+            git clone --depth 1 --branch release-2.0.20 https://github.com/libsdl-org/SDL.git SDL2
+          fi
+          ls -d SDL2/Xcode/SDL/SDL.xcodeproj SDL2/Xcode-iOS/SDL/SDL.xcodeproj 2>/dev/null | head -1
+
+      - name: 装 make + 固定 cmake 4.4.2（macOS 15 镜像没有 /usr/bin/make，cmake 会报找不到构建程序）
+        run: |
+          brew install make
+          sudo ln -sf "$(brew --prefix make)/libexec/gnubin/make" /usr/local/bin/make
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          make --version | head -1
+          which make
+
+          # 2026-12 的 macos-15 镜像把 cmake 升到 4.4.3 后，Xcode Run Script 阶段里
+          # cmake 找不到 make（"CMake was unable to find a build program
+          # corresponding to Unix Makefiles"）。显式把 make 路径传给 cmake，
+          # 并下载上次成功构建用的 cmake 4.4.2 覆盖镜像自带的 4.4.3。
+          echo "CMAKE_MAKE_PROGRAM=$(brew --prefix make)/libexec/gnubin/make" >> "$GITHUB_ENV"
+          CMAKE_VER=4.4.2
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o cmake.tgz "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VER}/cmake-${CMAKE_VER}-macos-universal.tar.gz"
+          tar xzf cmake.tgz
+          echo "$RUNNER_TEMP/cmake-${CMAKE_VER}-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/cmake-${CMAKE_VER}-macos-universal/CMake.app/Contents/bin:$PATH"
+          hash -r
+          cmake --version | head -1
+
+      - name: 准备资源目录
+        run: |
+          mkdir -p CSMoE-Full
+          mkdir -p Xcode-iOS/Resources/maps
+
+      - name: 编译并打包
+        env:
+          CONFIG: ${{ github.event.inputs.configuration || 'Release' }}
+        run: bash ios-build/build_ipa.sh "$GITHUB_WORKSPACE"
+
+      - name: 上传 ipa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSMoE-iOS-unsigned-ipa
+          path: |
+            Xcode-iOS/build-ipa/*.ipa
+            Xcode-iOS/build-ipa/xcodebuild.log
+          if-no-files-found: warn
+          retention-days: 14

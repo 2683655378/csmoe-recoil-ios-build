@@ -327,3 +327,8 @@ CMakeSettings.json
 /SDL2
 msvc/BundleArtifacts/
 /CSMoE-Full
+
+# 放行工作流（build-* 规则会误伤）
+!.github/
+!.github/workflows/
+!.github/workflows/**
