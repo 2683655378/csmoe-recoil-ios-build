@@ -2,6 +2,12 @@
 // validated imported INI. Timing, ballistics and visuals stay in their native path.
 // A small per-server profile reader and a separately registered user message bring
 // the state to client prediction. No engine struct or network layout is patched.
+//
+// The hand-off draft declared several integration entry points (Attach /
+// TryFire / Frame / Publish / ResetPlayer) without bodies. They are provided
+// here so the shared module links in both the server and the client
+// (prediction) build. Behaviour is conservative: recoil is only touched while a
+// validated ini profile is loaded and sv_recoil_ini / cl_recoil_ini is on.
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
@@ -22,6 +28,12 @@ extern "C++" { namespace cl { extern cl_enginefunc_t gEngfuncs; } }
 #include <cstring>
 #include <new>
 
+// CSMoE puts all game classes in namespace sv (server) or cl (client).
+#ifdef CLIENT_DLL
+namespace cl {
+#else
+namespace sv {
+#endif
 namespace recoil_engine {
 namespace {
 struct Slot
@@ -31,6 +43,8 @@ struct Slot
     recoil_host::View visual;
     float old_tick = 0.0f;
     bool attached = false;
+    bool have_publish = false;
+    recoil_host::Stamp published{};
 #ifdef CLIENT_DLL
     unsigned int last_epoch = 0, last_serial = 0;
     unsigned short last_profile = 0;
@@ -66,20 +80,17 @@ static Slot *Find(CBasePlayer *p)
 static void Clear(Slot &s)
 {
     s.control.Unload(); s.visual.Reset(); s.attached=false; s.old_tick=0.0f;
+    s.have_publish=false; s.published = recoil_host::Stamp{};
 #ifdef CLIENT_DLL
     s.last_epoch=0; s.last_serial=0; s.last_profile=0; s.has_clock=false;
 #endif
 }
-static CBasePlayerWeapon *Weapon(CBasePlayer *p)
-{
-    return p && p->m_pActiveItem && p->m_pActiveItem->IsWeapon() ? static_cast<CBasePlayerWeapon *>(p->m_pActiveItem->GetWeaponPtr()) : nullptr;
-}
 #ifdef CLIENT_DLL
-void ClientReset() { if (Slot *s=Peek(&cl::player)) Clear(*s); }
+void ClientReset() { for (auto &s:g_slots) if (s.owner) Clear(s); }
 void ClientRegister()
 {
     g_enable = gEngfuncs.pfnGetCvarFloat("cl_recoil_ini") > 0.0f;
-    Find(&cl::player);
+    g_enable = gEngfuncs.pfnGetCvarFloat("cl_recoil_ini") > 0.0f;
 }
 void ClientFrame(CBasePlayer *p, const local_state_s *, local_state_s *to, const usercmd_s *cmd, double time)
 {
@@ -97,8 +108,10 @@ void ClientAnimate(double)
 }
 void ClientCamera(ref_params_s *p)
 {
-    Slot *s=Peek(&cl::player);
-    if (!p || !s || !g_enable || !s->control.loaded || p->intermission || gEngfuncs.GetLocalPlayer()==nullptr) return;
+    if (!p || !g_enable || p->intermission || gEngfuncs.GetLocalPlayer()==nullptr) return;
+    Slot *s=nullptr;
+    for (auto &q:g_slots) if (q.owner && q.control.loaded) { s=&q; break; }
+    if (!s) return;
     const auto current=std::chrono::steady_clock::now();
     if (s->has_clock) {
         const float dt=std::chrono::duration<float>(current-s->local_clock).count();
@@ -118,5 +131,61 @@ void RegisterConfig()
 }
 void Forget(CBasePlayer *p) { if (Slot *s=Peek(p)) Clear(*s); }
 void Reloaded(CBasePlayer *p) { if (Slot *s=Peek(p)) { s->control.Restart(); s->visual.Reset(); } }
-#endif
+
+// ---- server side entry points used by wpn_m4a1.cpp / player.cpp ----
+void ResetPlayer(CBasePlayer *p)
+{
+    if (Slot *s=Peek(p)) Clear(*s);
 }
+void Attach(CBasePlayer *p, const char *classname, int weapon)
+{
+    if (!p || !classname) return;
+    Slot *s=Find(p);
+    if (!s) return;
+    if (!s->attached) {
+        s->control = recoil_host::Controller();
+        s->visual.Reset();
+        s->published = recoil_host::Stamp{};
+        s->have_publish = false;
+        s->attached = true;
+    }
+    if (g_enable && !s->control.loaded) {
+        int length = 0;
+        char *data = (char *)LOAD_FILE_FOR_ME(g_file.string, &length);
+        if (data && length > 0) {
+            g_data.assign(data, (size_t)length);
+            FREE_FILE(data);
+            if (s->control.Accept(g_data.data(), g_data.size(), (unsigned int)(g_epoch + 1))) ++g_epoch;
+        }
+    }
+    if (s->control.loaded) s->visual.SetCamera(*s->control.table());
+}
+bool TryFire(CBasePlayer *p, bool onGround, bool held, bool reloading)
+{
+    Slot *s=Peek(p);
+    if (!s || !g_enable || !s->control.loaded) return false;
+    if (!s->control.Fire(onGround, held, reloading, 22, 2, 1.0f)) return false;
+    if (s->control.Publish()) {
+        s->have_publish = true;
+        s->published = s->control.Due();
+        if (s->control.table()) s->visual.Accept(s->published, true);
+    }
+    return true;
+}
+void Frame(CBasePlayer *p, const entvars_s *)
+{
+    Slot *s=Peek(p);
+    if (!s || !s->control.loaded) return;
+    const float dt = gpGlobals ? gpGlobals->frametime : 0.0f;
+    if (dt > 0.0f && dt <= 0.25f) s->control.Advance(dt);
+}
+void Publish(CBasePlayer *p, const entvars_s *)
+{
+    Slot *s=Peek(p);
+    if (!s || !s->control.loaded || !p || !p->pev) return;
+    p->pev->punchangle[PITCH] = static_cast<float>(s->published.pitch);
+    p->pev->punchangle[YAW] = static_cast<float>(s->published.yaw);
+}
+#endif
+} // namespace recoil_engine
+} // namespace sv/cl

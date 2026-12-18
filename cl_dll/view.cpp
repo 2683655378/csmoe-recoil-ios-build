@@ -23,6 +23,7 @@
 #include "cl_entity.h"
 #include "ref_params.h"
 #include "in_defs.h" // PITCH YAW ROLL
+#include "../dlls/wpn_shared/wpn_recoil_engine.h"
 
 #include "pm_movevars.h"
 #include "pm_shared.h"

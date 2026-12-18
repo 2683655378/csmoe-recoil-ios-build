@@ -3,6 +3,7 @@
 #include "util.h"
 #include "game.h"
 #include "globals.h"
+#include "wpn_shared/wpn_recoil_engine.h"
 
 namespace sv {
 

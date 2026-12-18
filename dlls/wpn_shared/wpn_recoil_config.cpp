@@ -1,9 +1,17 @@
 // Engine VFS adapter. RECOIL.ini is an imported format, NOT a claim to enumerate
 // every original behavior. Host load/refresh functions come from the integration.
+#include "extdll.h"
+#include "util.h"
+#include "cbase.h"
 #include "moe_cfg.h"
 #include "string.h"
 #include "wpn_recoil_config.h"
 
+#ifdef CLIENT_DLL
+namespace cl {
+#else
+namespace sv {
+#endif
 namespace recoil_ini {
 bool ReadFile(const char *path, std::string &text)
 {
@@ -25,3 +33,4 @@ bool ReadFile(const char *path, std::string &text)
     return true;
 }
 } // namespace recoil_ini
+} // namespace sv/cl

@@ -39,6 +39,7 @@
 #include "cl_entity.h"
 #include "cdll_exp.h"
 #include "events.h"
+#include "../dlls/wpn_shared/wpn_recoil_engine.h"
 
 extern "C"
 {
